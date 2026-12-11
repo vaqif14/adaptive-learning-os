@@ -1,0 +1,20 @@
+# Opt-in local Ollama sidecar; no public host port.
+# Use together with docker-compose.yml after checking available RAM/VRAM.
+services:
+  app:
+    environment:
+      ALEARN_GEMMA_BASE_URL: http://ollama:11434
+      ALEARN_GEMMA_MODEL: ${ALEARN_GEMMA_MODEL:-gemma4:12b}
+    depends_on:
+      - ollama
+  ollama:
+    image: ollama/ollama:latest # Pin verified digest for production
+    volumes:
+      - gemma-models:/root/.ollama
+    expose:
+      - "11434"
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+volumes:
+  gemma-models:
